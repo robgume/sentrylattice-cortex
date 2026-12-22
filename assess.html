@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SentryLattice | CORTEX Posture Assessment</title>
+<link rel="stylesheet" href="/console.css"><script src="/assess.js" defer></script>
+<style>
+#sev-filter{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.finding{border-top:1px solid var(--edge);padding:16px 0;display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:start}
+.finding:first-child{border-top:0}
+.finding strong{font-size:16px;display:block}
+.finding p{margin:4px 0 0;max-width:none;font-size:14px}
+.sev{font:600 10px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:7px 6px;border-radius:5px;border:1px solid transparent}
+.sev-high{color:#ff9a8b;background:#3a1d1a;border-color:#6b2c26}
+.sev-medium{color:var(--amber);background:#31291c;border-color:#5a4a28}
+.sev-low{color:#9ec8ff;background:#17243a;border-color:#2c4668}
+.sev-info{color:var(--muted);background:#182028;border-color:var(--edge)}
+.sev-good{color:var(--mint);background:#0a302d;border-color:#1c5750}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:4px 0 20px}
+.meta-grid div span{display:block;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.meta-grid div b{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.record{background:#071019;border:1px solid var(--edge);border-radius:10px;padding:14px 16px;margin:14px 0;font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.record b{color:var(--mint)}
+.summary-chips{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.chip{font:600 12px/1 ui-monospace,monospace;padding:7px 11px;border-radius:999px;border:1px solid var(--edge);color:var(--muted)}
+.chip b{color:#f4f9fb}
+.field{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.field input{flex:1;min-width:220px;margin:0}
+.toggle-off{opacity:.4}
+</style></head>
+<body><header><div class="wrap bar"><a class="logo" href="/"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2 33 10V26L18 34 3 26V10Z M3 10 18 19 33 10 M18 19V34 M10 6 26 15V30 M26 6 10 15V30"/></svg>SENTRY<span>LATTICE</span></a><div class="tag">POSTURE</div><a class="plain" href="/console.html">Defense console</a></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">CORTEX &nbsp; / &nbsp; POSTURE ASSESSMENT</div>
+<h1>Read-only.<br><span>Proof required.</span></h1>
+<p>A live, non-intrusive posture check for a domain you control. One verified homepage request plus DNS lookups — no scanning, no probing, no payloads.</p>
+<form id="run-form" class="field" aria-label="Assess a domain">
+<input type="text" id="domain" name="domain" placeholder="yourdomain.com" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Domain to assess" required>
+<button class="primary" id="run" type="submit">Run assessment ↗</button>
+</form>
+<small id="hint">Ownership is verified by a DNS TXT token before anything is requested.</small>
+</div>
+<div class="visual"><svg viewBox="0 0 300 300" role="img" aria-label="Posture coverage"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H16V16" fill="none" stroke="#194143"/></pattern></defs><circle cx="150" cy="150" r="148" fill="url(#grid)" stroke="#254748"/><g fill="#07191e" stroke="#235456"><circle cx="150" cy="150" r="111" stroke-width="5"/></g><path d="M150 73 168 80V94Q166 106 150 114Q134 106 132 94V80Z M141 92 148 99 160 86" stroke="#55eed2" fill="none" stroke-width="2.5"/><text id="score" x="150" y="168" text-anchor="middle" fill="white" font-size="46" font-weight="650">—</text><text x="150" y="196" text-anchor="middle" fill="#89a8ae" font-size="10" letter-spacing="2">FINDINGS</text></svg></div></section>
+
+<div role="status" id="message"></div>
+
+<section class="panel" id="verify" hidden><div class="title"><h2>Verify ownership</h2><span class="tag" style="margin:0">ACTION NEEDED</span></div>
+<p>This domain has not been verified. Add the TXT record below at your DNS provider, wait for it to propagate, then run the assessment again. Nothing is requested from the domain until the token is found.</p>
+<div class="record" id="record"></div>
+<button id="copy">Copy record value</button> <button id="retry" class="primary">I've added it — run again</button>
+</section>
+
+<section class="panel" id="report" hidden>
+<div class="title"><h2>Findings</h2><span id="label">—</span></div>
+<div class="summary-chips" id="chips"></div>
+<div id="sev-filter"></div>
+<div id="findings"></div>
+</section>
+
+<section class="panel" id="detail" hidden><div class="title"><h2>Target detail</h2><button id="export">Export JSON ↓</button></div>
+<div class="meta-grid" id="meta"></div></section>
+
+<footer><span id="identity">SENTRYLATTICE / CORTEX</span><a class="plain" href="/console.html">Back to console</a></footer>
+</main></body></html>
