@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#070809" />
-<meta name="description" content="CORTEX by SentryLattice — the full-spectrum security operator. One authorized console orchestrating 30 best-in-class tools across recon, offense, reverse engineering, code assurance and AI defense. Beta." />
-<title>CORTEX (Beta) | One operator. The whole chain. | SentryLattice</title>
+<meta name="description" content="Check SentryLattice page availability, download a report and request CORTEX access." />
+<title>CORTEX | Availability checks and beta access</title>
 <style>
   :root{
     --bg:#070809; --bg2:#0b0d10; --bg3:#0f1216;
@@ -200,7 +200,14 @@
     .pipe{grid-template-columns:1fr}
   }
 </style>
-</head>
+<style>
+#results>div{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:10px;padding:16px 0;border-top:1px solid var(--border2)}
+#results{margin-bottom:20px}
+#download[hidden]{display:none}
+button:disabled{opacity:.6}
+#receipt{overflow-wrap:anywhere;color:var(--brand);font-size:15px}
+@media(max-width:600px){#results>div{grid-template-columns:1fr 1fr}}
+</style><script defer src="/dashboard.js"></script></head>
 <body>
 <div class="lattice"></div>
 
@@ -240,28 +247,38 @@
   <section class="hero">
     <div class="wrap">
       <span class="eyebrow">CORTEX · Beta · An alternative to ARTEX</span>
-      <h1>One operator. <em>The whole chain.</em></h1>
-      <p class="lead">ARTEX rewinds a single incident. <strong>CORTEX</strong> runs the entire authorized lifecycle — reconnaissance, offensive testing, reverse engineering, code assurance and AI defense — from one command console. Thirty best-in-class tools, orchestrated together, every action scoped, logged and human-approved.</p>
+      <h1>CORTEX <em>Beta</em></h1>
+      <p class="lead">Check four public SentryLattice pages and download the results. Explore the planned security workflows below.</p>
       <div class="hero-cta">
-        <a href="#request" class="btn primary">Request beta access</a>
+        <a href="#availability" class="btn primary">Open dashboard ↓</a>
         <a href="#toolchain" class="btn ghost">See the toolchain →</a>
       </div>
       <div class="statrow">
-        <div class="stat"><div class="n">30</div><div class="l">Tools integrated</div></div>
+        <div class="stat"><div class="n">30</div><div class="l">Tools catalogued</div></div>
         <div class="stat"><div class="n">5</div><div class="l">Lifecycle stages</div></div>
         <div class="stat"><div class="n">1</div><div class="l">Command console</div></div>
-        <div class="stat"><div class="n"><b>100%</b></div><div class="l">Human-approved actions</div></div>
+        <div class="stat"><div class="n"><b>100%</b></div><div class="l">Manual checks</div></div>
       </div>
     </div>
   </section>
 
   <!-- VS ARTEX -->
-  <section class="block" id="why">
+  <section class="block" id="availability">
+<div class="wrap">
+<span class="eyebrow">CORTEX · Public services</span>
+<h2 class="section-title">Page availability</h2>
+<p class="lead">Checks the HTTP response and expected content. Results may be cached for 15 seconds. The latest report stays in this browser.</p>
+<p id="summary" role="status" style="margin:22px 0">Ready to check four pages</p>
+<div id="results"></div>
+<button class="btn primary" id="run">Run checks</button>
+<button class="btn ghost" id="download" hidden>Download JSON</button>
+</div></section>
+<section class="block" id="why">
     <div class="wrap">
       <div class="block-head">
         <span class="eyebrow">Why CORTEX</span>
         <h2 class="section-title">Broader than reverse.<br>Deeper than a toolbox.</h2>
-        <p class="lead">ARTEX is built to replay one incident in detail. CORTEX keeps that superpower and extends it across every stage of an engagement — so a single finding can be discovered, tested, understood, fixed and verified without ever leaving the console.</p>
+        <p class="lead">This roadmap describes planned capabilities. The public beta runs availability checks only.</p>
       </div>
       <div class="vs">
         <div class="vs-card">
@@ -294,7 +311,7 @@
       <div class="block-head">
         <span class="eyebrow">How they work together</span>
         <h2 class="section-title">One command center.<br>Every stage accountable.</h2>
-        <p class="lead">A finding doesn't bounce between disconnected tools. It travels one authorized pipeline — and at each hand-off, CORTEX records the evidence, waits for approval, and verifies the outcome.</p>
+        <p class="lead">A finding doesn't bounce between disconnected tools. It travels one authorized pipeline ,  and at each hand-off, CORTEX records the evidence, waits for approval, and verifies the outcome.</p>
       </div>
       <div class="pipe" id="pipe">
         <div class="rail"><div class="pulse"></div></div>
@@ -316,7 +333,7 @@
       <div class="block-head">
         <span class="eyebrow">The toolchain</span>
         <h2 class="section-title">Thirty tools. Five stages.<br>Zero unmanaged access.</h2>
-        <p class="lead">Each tool below is an independent open-source or third-party project, orchestrated by CORTEX under customer authorization. Filter by stage or search by name.</p>
+        <p class="lead">Browse the proposed integrations by name or stage. These tools are not connected to this beta.</p>
       </div>
 
       <div class="filterbar">
@@ -339,7 +356,7 @@
         <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
         <div>
           <h3>Authorized engagements only</h3>
-          <p>CORTEX never acts on an asset you can't prove you own or operate. Every offensive capability is gated behind scope definition, DNS- or file-verified ownership, and explicit human approval — the same operating model that runs across APEX and ARTEX. Nothing runs silently, and nothing runs out of scope.</p>
+          <p>CORTEX never acts on an asset you can't prove you own or operate. Every offensive capability is gated behind scope definition, DNS- or file-verified ownership, and explicit human approval ,  the same operating model that runs across APEX and ARTEX. Nothing runs silently, and nothing runs out of scope.</p>
           <div class="mini">
             <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Scope-gated</span>
             <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Ownership-verified</span>
@@ -359,20 +376,20 @@
       <p class="lead">CORTEX is in limited beta. Tell us about your environment and we'll set up a scoped workspace. No automatic billing is enabled on this beta.</p>
       <form class="form" id="form">
         <div class="row">
-          <input type="text" id="f-name" placeholder="Name" required />
-          <input type="email" id="f-email" placeholder="Work email" required />
+          <input type="text" maxlength="100" id="f-name" placeholder="Name" required />
+          <input type="email" maxlength="254" id="f-email" placeholder="Work email" required />
         </div>
-        <input type="text" id="f-org" placeholder="Organization / domain to scope" />
-        <textarea id="f-msg" placeholder="What would you run first?"></textarea>
+        <input type="text" maxlength="160" id="f-org" placeholder="Organization / domain to scope" />
+        <textarea maxlength="1000" id="f-msg" placeholder="What would you run first?"></textarea>
         <button type="submit" class="btn primary" style="justify-content:center">Request beta access →</button>
-        <div class="note">Opens your email app · this form does not store leads</div>
+        <div class="note">Your details are stored privately to review your request. Do not include secrets.</div><div id="receipt" role="status"></div>
       </form>
     </div>
   </section>
 
   <div class="disclaimer">
     <div class="wrap">
-      <p id="disclaimer-text">The tools listed on this page are independent open-source or third-party projects and remain the property and trademarks of their respective owners. Their inclusion indicates integration and orchestration under customer authorization — not endorsement, sponsorship, affiliation or partnership with SentryLattice. Star counts reflect a publicly circulated roundup captured December 2026 and may since have changed. CORTEX is beta software: simulations are fictional and no live systems are touched from this page.</p>
+      <p id="disclaimer-text">The tools listed on this page are independent open-source or third-party projects and remain the property and trademarks of their respective owners. Listing does not imply endorsement or integration. Star counts reflect a publicly circulated roundup captured December 2026 and may since have changed. CORTEX is beta software: simulations are fictional. Availability checks contact public SentryLattice pages.</p>
     </div>
   </div>
 </main>
@@ -538,24 +555,6 @@
 
   searchEl.addEventListener("input", render);
   render();
-
-  // contact -> mailto (no storage), matches existing SentryLattice pattern
-  document.getElementById("form").addEventListener("submit", function(e){
-    e.preventDefault();
-    var name = (document.getElementById("f-name").value||"").trim();
-    var email = (document.getElementById("f-email").value||"").trim();
-    var org = (document.getElementById("f-org").value||"").trim();
-    var msg = (document.getElementById("f-msg").value||"").trim();
-    var body =
-      "Name: "+name+"\n"+
-      "Work email: "+email+"\n"+
-      "Organization / domain to scope: "+org+"\n\n"+
-      "What they'd run first:\n"+msg+"\n";
-    var href = "mailto:beta@sentrylattice.com?subject="+
-      encodeURIComponent("CORTEX beta access request — "+(org||name))+
-      "&body="+encodeURIComponent(body);
-    window.location.href = href;
-  });
 
   // mobile menu
   var menuBtn = document.getElementById("menuBtn");
