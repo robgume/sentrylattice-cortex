@@ -207,7 +207,7 @@
 button:disabled{opacity:.6}
 #receipt{overflow-wrap:anywhere;color:var(--brand);font-size:15px}
 @media(max-width:600px){#results>div{grid-template-columns:1fr 1fr}}
-</style><script defer src="/dashboard.js"></script></head>
+</style><script defer src="/dashboard.js"></script><link rel="stylesheet" href="/xavi-presenter.css"><script defer src="/xavi-presenter.js"></script></head>
 <body>
 <div class="lattice"></div>
 
@@ -250,7 +250,7 @@ button:disabled{opacity:.6}
       <span class="eyebrow">CORTEX · Beta · An alternative to ARTEX</span>
       <h1>CORTEX <em>Beta</em></h1>
       <p class="lead">Try one free fix in your isolated workspace, review the response log or check live page availability.</p>
-      <div class="hero-cta">
+      <div class="hero-cta"><a href="#live-demo" class="btn primary">Live Xavi demo ↓</a>
         <a href="/console.html" class="btn primary">Open defense console ↗</a>
         <a href="/assess.html" class="btn ghost">Run posture assessment ↗</a>
         <a href="#availability" class="btn ghost">Check availability ↓</a>
@@ -265,7 +265,25 @@ button:disabled{opacity:.6}
   </section>
 
   <!-- VS ARTEX -->
-  <section class="block" id="availability">
+  <section id="live-demo" aria-labelledby="xl-title">
+ <div class="xl-card">
+ <div class="xl-intro">
+ <span class="eyebrow">CORTEX &nbsp; / &nbsp; LIVE DEMO</span>
+ <h2 id="xl-title">Xavi sandbox</h2>
+ <p>Open the viewer on a second screen. Keep this page open as your remote control.</p>
+ <label for="xl-url">1 &nbsp; Viewer link</label>
+ <input id="xl-url" readonly aria-label="Read-only viewer link">
+ <div class="xl-tools"><button type="button" id="xl-copy" disabled>Copy viewer link</button><a id="xl-open" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a></div>
+ </div>
+ <div class="xl-editor"><label for="xl-message">2 &nbsp; Full-screen message <span id="xl-count"></span></label>
+ <textarea id="xl-message" maxlength="280" rows="4" spellcheck="true">security is a luxury not guaranteed</textarea>
+ <div class="xl-tools"><button type="button" id="xl-send" disabled>Change entire page</button><button type="button" id="xl-restore" disabled>Restore original</button></div>
+ <div id="xl-status" role="status">Preparing viewer link…</div>
+ </div>
+ <small>Anyone with the link can view your message. Use plain text without personal or confidential information. Messages display for up to two hours. The public Xavi homepage stays unchanged.</small>
+ </div>
+</section>
+<section class="block" id="availability">
 <div class="wrap">
 <span class="eyebrow">CORTEX · Public services</span>
 <h2 class="section-title">Page availability</h2>

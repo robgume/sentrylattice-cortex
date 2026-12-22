@@ -1,0 +1,17 @@
+#live-demo{scroll-margin-top:96px;max-width:1140px;margin:28px auto 56px;padding:0 22px;text-align:left}
+.xl-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;background:linear-gradient(125deg,#102126,#0d111a 60%);border:1px solid #28484a;border-radius:20px;padding:clamp(18px,4vw,44px);color:#effaf8}
+.xl-card h2{font:650 clamp(30px,4vw,46px)/1.1 system-ui;letter-spacing:-.04em;margin:12px 0}
+.xl-card p,.xl-card small{color:#afbdc7;line-height:1.55;margin:0 0 20px}
+.xl-card label{display:block;font-size:15px;font-weight:650;margin:0 0 9px}
+.xl-card input,.xl-card textarea{display:block;box-sizing:border-box;background:#050d13;border:1px solid #334550;border-radius:9px;color:#e6eeee;padding:13px;width:100%;font:14px/1.55 monospace}
+.xl-card textarea{font:500 21px/1.35 system-ui;resize:vertical;min-height:124px}
+.xl-card :focus-visible{outline:2px solid #78e4ce;outline-offset:2px}
+.xl-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:15px}
+.xl-tools a,.xl-tools button{font:600 14px/1.4 system-ui;color:#7de9d8;cursor:pointer}
+.xl-tools button{padding:11px 15px;border:1px solid #37605c;background:#10252b;border-radius:9px}
+.xl-tools button:disabled{opacity:.55;cursor:wait}
+#xl-send{background:#60edce;color:#04211c;border-color:#60edce}
+#xl-status{margin-top:16px;color:#84e6d1;font-size:14px}
+#xl-count{float:right;font:12px monospace;color:#acbec6}
+.xl-card small{grid-column:1/-1;margin:0;font-size:13px;border-top:1px solid #2c3e44;padding-top:18px}
+@media(max-width:790px){.xl-card{grid-template-columns:minmax(0,1fr)}#live-demo{padding:0 12px}.xl-tools button{flex:auto}}
