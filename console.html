@@ -11,7 +11,13 @@
 <div class="visual"><svg viewBox="0 0 300 300" role="img" aria-label="Control coverage"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H16V16" fill="none" stroke="#194143"/></pattern></defs><circle cx="150" cy="150" r="148" fill="url(#grid)" stroke="#254748"/><g fill="#07191e" stroke="#235456"><circle cx="150" cy="150" r="131" stroke-dasharray="1 7" stroke-width="7"/><circle cx="150" cy="150" r="111" stroke-width="5"/></g><circle id="ring" cx="150" cy="150" r="111" fill="none" stroke="#55eed2" stroke-width="6" stroke-linecap="round" transform="rotate(-90 150 150)" pathLength="100" stroke-dasharray="0 100"/><path d="M150 73 168 80V94Q166 106 150 114Q134 106 132 94V80Z M141 92 148 99 160 86" stroke="#55eed2" fill="none" stroke-width="2.5"/><text id="score" x="150" y="173" text-anchor="middle" fill="white" font-size="52" font-weight="650">0 / 3</text><text x="150" y="201" text-anchor="middle" fill="#89a8ae" font-size="10" letter-spacing="2">CONTROLS ON</text></svg></div></section>
 <div role="status" id="message"></div>
 <section class="panel"><div class="title"><h2>Control checks</h2><span id="label">PREVIEW</span></div><div id="checks"></div></section>
-<section class="panel" id="events" hidden><div class="title"><h2>Response log</h2><button id="export">Export JSON ↓</button></div>
+<section class="panel" id="suite" hidden>
+<div class="title"><h2>Attack simulations</h2><span>SYNTHETIC ONLY</span></div>
+<p>Test repeated denials, isolation, log privacy and session expiry against a copy of your settings. No live targets or account attempts.</p>
+<button id="simulate" class="primary">Run 5 simulations</button>
+<small id="outcome" role="status"></small><div id="evidence"></div>
+</section>
+<section class="panel" id="events"  hidden><div class="title"><h2>Response log</h2><button id="export">Export JSON ↓</button></div>
 <p>Send three synthetic denials and one follow-up event. Auto-isolation blocks that source for five minutes. No external traffic is sent.</p>
 <button id="exercise">Run test events</button> <button id="refresh">Recheck</button><small id="blocked"></small><div id="history"></div></section>
 <footer><span id="identity">SENTRYLATTICE / CORTEX</span><button class="plain" id="plan">View plans</button></footer>

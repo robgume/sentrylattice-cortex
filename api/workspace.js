@@ -13,6 +13,8 @@ async function save(path,data,etag){
  await put(path,JSON.stringify(data),{access:'private',contentType:'application/json',addRandomSuffix:false,
   allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})});
 }
+const notice='I control this workspace and authorize this synthetic test only. It uses generated events, records results in this workspace and grants no permission to test live systems or third parties.';
+const version='SIM-2026-12-22.1';
 const settings=['short','mask','isolate'];
 function record(s,event){
  s.history.unshift({time:new Date().toISOString(),event});
@@ -34,6 +36,27 @@ export function processEvent(s,source,denied){
      record(s,'Alert · Isolated '+label+' for five minutes');
    }else record(s,'Alert · Repeated denials from '+label);
  }else record(s,'Denied event from '+label);
+}
+const lifetime=s=>s.short?900000:3600000;
+const expired=(s,age)=>age>=lifetime(s);
+function simulate(settings){
+ const sim={mask:settings.mask,isolate:settings.isolate,short:settings.short,blocks:[],denials:[],history:[]};
+ const source='lab-synthetic';
+ for(let i=0;i<3;i++)processEvent(sim,source,true);
+ const alerted=sim.history[0].event.startsWith('Alert');
+ processEvent(sim,source,false);
+ const contained=sim.history[0].event.startsWith('Blocked');
+ const hidden=sim.history.every(row=>!row.event.includes(source));
+ processEvent(sim,'lab-independent',false);
+ const independent=sim.history[0].event.startsWith('Accepted');
+ const timeout=expired(sim,16*60000);
+ return {at:new Date().toISOString(),checks:[
+   {name:'Repeated access denials',pass:alerted,detail:alerted?'Alert raised after three denials.':'No alert recorded.'},
+   {name:'Repeat activity after alert',pass:contained,detail:contained?'Follow-up event blocked.':'Follow-up event accepted. Enable isolation.'},
+   {name:'Source label exposure',pass:hidden,detail:hidden?'Test identity was masked in the log.':'Test identity was visible. Enable redaction.'},
+   {name:'Stale session reuse',pass:timeout,detail:timeout?'A 16-minute-old session would be rejected.':'Session would remain active. Shorten its lifetime.'},
+   {name:'Unrelated traffic',pass:independent,detail:independent?'Independent test source remained available.':'Independent source was affected.'}
+ ]};
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
@@ -78,7 +101,7 @@ export default async function handler(req,res){
   entry=await read(path);
   if(!entry)return send(401,'Invalid workspace key');
   let s=entry.value;
-  if(s.short&&now-start>=900000)return send(401,'Session expired. Sign in again.');
+  if(expired(s,now-start))return send(401,'Session expired. Sign in again.');
   const sandbox=origin==='https://sentrylattice-sandbox.vercel.app';
   const price=process.env.STRIPE_PRICE_ID;
   const billing=!!(!sandbox&&price&&process.env.STRIPE_SECRET_KEY);
@@ -105,7 +128,11 @@ export default async function handler(req,res){
    await save('sessions/'+hash(fresh)+'.json',{id,start});
    setCookie(fresh,3600);
   }else if(action!=='state'){
-   if(action==='checkout'&&billing){
+   if(['simulate','exercise','event'].includes(action)){
+     if(req.body.confirmed!==true||req.body.version!==version)return send(428,'Review the current simulation notice and confirm.');
+     s.receipts=[{version,notice,action,at:new Date().toISOString(),workspace:id.slice(0,12)},...(s.receipts||[])].slice(0,30);
+    }
+    if(action==='checkout'&&billing){
     const back=origin+'/console.html';
     if(manage){
       const portal=await stripe('billing_portal/sessions',{customer:checkout.customer,return_url:back});
@@ -125,16 +152,20 @@ export default async function handler(req,res){
     if(control!=='all'&&!settings.includes(control))return send(400,'Unknown control');
     const keys=settings.filter(k=>!s[k]&&(control==='all'||k===control));
     if(keys.length){
+     delete s.simulation;
      if(!paid)s.freeUsed=true;
      s.previous=Object.fromEntries(settings.map(k=>[k,s[k]]));
      for(const k of keys)s[k]=true;
      record(s,'Enabled '+keys.map(k=>({short:'15-minute sessions',mask:'redaction',isolate:'auto-isolation'})[k]).join(', '));
     }
    }else if(action==='undo'&&s.previous){
-    Object.assign(s,s.previous);s.previous=null;record(s,'Restored previous settings');
+    delete s.simulation;Object.assign(s,s.previous);s.previous=null;record(s,'Restored previous settings');
    }else if(action==='event'){
     if(typeof source!=='string'||!/^lab-[a-z0-9-]{1,32}$/.test(source)||typeof denied!=='boolean')return send(400,'Use a synthetic lab source');
     processEvent(s,source,denied);
+   }else if(action==='simulate'){
+    s.simulation=simulate(s);
+    record(s,'Simulation · '+s.simulation.checks.filter(c=>c.pass).length+' of 5 checks passed');
    }else if(action==='exercise'){
     const name='lab-'+randomBytes(3).toString('hex');
     for(let i=0;i<3;i++)processEvent(s,name,true);
@@ -146,7 +177,7 @@ export default async function handler(req,res){
   }
   return res.status(200).json({workspace:id.slice(0,12),billing,manage,issued,sandbox,freeUsed:!!s.freeUsed,subscribed:sandbox?s.planUntil>now:paid,planUntil:sandbox?s.planUntil:undefined,short:s.short,mask:s.mask,isolate:s.isolate,
    undo:!!s.previous,history:s.history,blocked:s.blocks.filter(b=>b.until>now).length,
-   expires:start+(s.short?900000:3600000)});
+   notice,version,receipts:s.receipts||[],simulation:s.simulation,expires:start+lifetime(s)});
  }catch(e){
    if(e.name?.includes('Precondition'))return send(409,'Workspace changed. Refresh and retry.');
    console.error('Workspace storage',e.name);return send(503,'Storage unavailable. Retry shortly.');

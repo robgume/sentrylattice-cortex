@@ -12,7 +12,7 @@ function render(){
  const count=controls.filter(([k])=>state?.[k]).length;
  $('score').textContent=count+' / 3';$('ring').setAttribute('stroke-dasharray',count*100/3+' 100');
  $('start').hidden=!!state;
- for(const id of ['actions','logout','events'])$(id).hidden=!state;
+ for(const id of ['actions','logout','events','suite'])$(id).hidden=!state;
  $('label').textContent=state?(count===3?'VERIFIED':(3-count)+' OPEN'):'PREVIEW';
  $('identity').textContent=state?'WORKSPACE / '+state.workspace:'SENTRYLATTICE / CORTEX';
  $('plan').textContent=state?.subscribed?'Manage subscription':'View plans';
@@ -32,6 +32,14 @@ function render(){
  $('undo').disabled=!state.undo;
  $('quota').textContent=state.subscribed?(state.sandbox?'Test subscription active · no charge':'Pro subscription active'):state.freeUsed?'Free fix used. Subscribe to fix more.':'One free yellow fix left. Fix all requires Pro.';
  $('blocked').textContent=state.blocked+(state.blocked===1?' isolated source':' isolated sources')+' · session ends '+new Date(state.expires).toLocaleTimeString();
+ const report=state.simulation;
+ $('outcome').textContent=report?report.checks.filter(c=>c.pass).length+' of 5 passed · '+new Date(report.at).toLocaleString():'Run again after a fix to verify the change.';
+ $('evidence').replaceChildren(...(report?.checks||[]).map(c=>{
+  const row=el('div','','row'),body=el('div','');
+  body.append(el('strong',c.name),el('small',c.detail));
+  row.append(el('span',c.pass?'PASS':'REVIEW','badge'+(c.pass?' good':'')),body);
+  return row;
+ }));
  $('history').replaceChildren(...state.history.map(item=>{const line=el('div','','log');line.append(el('time',new Date(item.time).toLocaleTimeString()),el('div',item.event));return line}));
 }
 function dialog(title,detail,label,fn,input=false){
@@ -63,7 +71,7 @@ async function api(action,extra={}){
   if(modal.open)modal.close();
   state=data.signedOut?null:data;
   render();
-  $('message').textContent=({fix:'Settings saved and verified.',undo:'Settings restored. The free allowance is unchanged.',exercise:'Test complete. Review the response log.',subscribe:'Test subscription active. Fix all is now available.',cancel:'Test subscription cancelled.',logout:'Signed out.',login:'Signed in.'})[action]||'';
+  $('message').textContent=({simulate:'Simulation complete. Report ready to export.',fix:'Settings saved and verified.',undo:'Settings restored. The free allowance is unchanged.',exercise:'Test complete. Review the response log.',subscribe:'Test subscription active. Fix all is now available.',cancel:'Test subscription cancelled.',logout:'Signed out.',login:'Signed in.'})[action]||'';
   return data;
  }catch(e){$(modal.open?'error':'message').textContent=e.message}
  finally{busy=false}
@@ -77,7 +85,10 @@ async function create(key){
 }
 $('create').onclick=()=>create();$('login').onclick=()=>{$('key').type='password';dialog('Sign in','Use your private workspace key.','Open workspace',()=>api('login',{key:$('key').value.trim()}),true)};
 $('plan').onclick=plan;$('all').onclick=()=>state.subscribed?api('fix',{control:'all'}):plan();
-for(const a of ['undo','exercise','logout'])$(a).onclick=()=>api(a);
+for(const action of ['simulate','exercise'])$(action).onclick=()=>{
+ dialog('Confirm test scope',state.notice+' The latest 30 confirmations are included in workspace exports. '+state.version,'I agree and run test',()=>api(action,{confirmed:true,version:state.version}));
+};
+for(const a of ['undo','logout'])$(a).onclick=()=>api(a);
 $('refresh').onclick=()=>api('state');
 $('export').onclick=()=>{const a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='cortex-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 render();api('state');
