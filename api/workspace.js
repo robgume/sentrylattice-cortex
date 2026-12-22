@@ -62,7 +62,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
  const send=(status,error)=>res.status(status).json({error});
  if(req.method!=='POST')return send(405,'Use POST');
- const origin=process.env.SITE_ORIGIN;
+ const origin=process.env.SITE_ORIGIN==='https://beta.sentrylattice.com'&&req.headers.origin==='https://sentrylattice.com'?req.headers.origin:process.env.SITE_ORIGIN;
  if(!origin||req.headers.origin!==origin)return send(403,'Open the official workspace');
  if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,'Use JSON');
  if(Number(req.headers['content-length'])>4096)return send(413,'Request too large');

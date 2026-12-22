@@ -89,7 +89,7 @@ async function run(domain){
   if(!target){$('message').textContent='Enter a domain first.';return}
   busy=true;$('run').disabled=true;$('message').textContent='Verifying ownership and running read-only checks…';
   try{
-    const res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},
+    const res=await fetch(location.hostname==='sentrylattice.com'?'/api/cortex-assess':'/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({domain:target}),signal:AbortSignal.timeout(30000)});
     const data=await res.json();
     if(!res.ok){$('message').textContent=data.error||'Assessment failed.';return}

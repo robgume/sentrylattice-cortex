@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#070809" />
+<meta name="description" content="Check SentryLattice page availability, download a report and request CORTEX access." />
+<title>CORTEX | SentryLattice Defense Console</title>
+<style>
+  :root{
+    --bg:#070809; --bg2:#0b0d10; --bg3:#0f1216;
+    --surface:#121519; --surface2:#171b21;
+    --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.14);
+    --text:#e9ecef; --muted:#8b93a1; --muted2:#5f6672;
+    --brand:#49d6c4;            /* sentrylattice teal-cyan */
+    --brand-dim:rgba(73,214,196,.14);
+    --recon:#ff7ab6; --offense:#c6f24e; --reverse:#7ee0d1; --code:#f2b24e; --defense:#b89cff;
+    --radius:14px; --radius-sm:9px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brand);font-weight:600}
+  h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.01em;font-weight:700}
+  .section-title{font-size:clamp(26px,4.2vw,42px);text-transform:uppercase;letter-spacing:.01em}
+  .lead{color:var(--muted);font-size:clamp(15px,1.7vw,18px);max-width:62ch}
+  .mono{font-family:var(--mono)}
+
+  /* lattice backdrop */
+  .lattice{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;
+    background-image:
+      radial-gradient(circle at 50% 0%,rgba(73,214,196,.10),transparent 55%),
+      linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:100% 100%,46px 46px,46px 46px;
+    mask-image:linear-gradient(180deg,#000 0%,#000 70%,transparent 100%);
+  }
+
+  /* header */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+    background:rgba(7,8,9,.72);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:18px;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+  .mark{width:30px;height:30px;flex:0 0 auto}
+  .brand .name{font-weight:700;letter-spacing:.16em;font-size:14px}
+  .brand .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;color:var(--muted);display:block;margin-top:1px}
+  .pill{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;border:1px solid var(--brand);color:var(--brand);background:var(--brand-dim)}
+  nav .links{display:flex;gap:22px;align-items:center}
+  nav .links a{font-size:13.5px;color:var(--muted);transition:color .15s}
+  nav .links a:hover,nav .links a.active{color:var(--text)}
+  nav .links a.active{color:var(--brand)}
+  .btn{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+    padding:11px 18px;border-radius:999px;border:1px solid var(--border2);cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .btn.primary{background:var(--brand);color:#04140f;border-color:var(--brand)}
+  .btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+  .menu-btn{display:none;background:none;border:1px solid var(--border2);color:var(--text);border-radius:9px;width:40px;height:38px;cursor:pointer}
+
+  main{position:relative;z-index:1}
+
+  /* hero */
+  .hero{padding:clamp(56px,9vw,120px) 0 clamp(40px,6vw,76px)}
+  .hero h1{font-size:clamp(38px,7vw,74px);margin:20px 0 0;max-width:16ch}
+  .hero h1 em{font-style:normal;color:var(--brand)}
+  .hero .lead{margin-top:22px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+  .statrow{display:flex;gap:30px;flex-wrap:wrap;margin-top:46px;padding-top:26px;border-top:1px solid var(--border)}
+  .stat .n{font-size:clamp(26px,3.4vw,36px);font-weight:700;letter-spacing:-.02em}
+  .stat .l{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .stat .n b{color:var(--brand);font-weight:700}
+
+  /* generic section */
+  section.block{padding:clamp(48px,7vw,88px) 0;border-top:1px solid var(--border)}
+  .block-head{max-width:720px;margin-bottom:38px}
+  .block-head h2{margin-top:12px}
+  .block-head p{margin-top:16px}
+
+  /* vs ARTEX */
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:stretch}
+  .vs-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+  .vs-card.cortex{border-color:rgba(73,214,196,.4);box-shadow:0 0 0 1px rgba(73,214,196,.12),0 24px 60px -30px rgba(73,214,196,.3)}
+  .vs-card h3{font-size:20px;display:flex;align-items:center;gap:10px}
+  .vs-tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border2);color:var(--muted)}
+  .vs-card.cortex .vs-tag{color:var(--brand);border-color:var(--brand)}
+  .vs-card .sub{color:var(--muted);margin:8px 0 18px;font-size:14.5px}
+  .vs-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px}
+  .vs-list li{display:flex;gap:10px;font-size:14px;color:#c8cdd4;align-items:flex-start}
+  .vs-list li svg{flex:0 0 auto;margin-top:3px}
+  .vs-mid{display:flex;align-items:center;justify-content:center}
+  .vs-mid span{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted2);writing-mode:vertical-rl;transform:rotate(180deg)}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;margin-top:10px}
+  .pipe .rail{position:absolute;top:34px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,var(--recon),var(--offense),var(--reverse),var(--code),var(--defense));opacity:.5;border-radius:2px}
+  .pipe .rail .pulse{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(255,255,255,.7);animation:travel 7s linear infinite}
+  @keyframes travel{0%{left:0}100%{left:100%}}
+  .node{position:relative;text-align:center;padding:0 8px;cursor:pointer}
+  .node .dot{width:68px;height:68px;border-radius:18px;margin:0 auto;display:flex;align-items:center;justify-content:center;
+    background:var(--surface);border:1px solid var(--border2);font-family:var(--mono);font-weight:700;font-size:13px;transition:.2s;position:relative;z-index:2}
+  .node:hover .dot{transform:translateY(-3px)}
+  .node .step{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted2);margin-top:14px}
+  .node .nm{font-weight:600;font-size:14.5px;margin-top:5px}
+  .node .vb{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .ribbon{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:46px}
+  .ribbon .r{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;padding:8px 15px;background:var(--bg2)}
+  .ribbon .r b{color:var(--text);font-weight:600}
+  .ribbon .arrow{color:var(--muted2)}
+
+  /* toolchain */
+  .filterbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:30px}
+  .search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:10px 16px}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px;font-family:var(--sans)}
+  .search input::placeholder{color:var(--muted2)}
+  .chipset{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:8px 13px;border-radius:999px;
+    border:1px solid var(--border);color:var(--muted);background:var(--bg2);cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--border2);color:var(--text)}
+  .chip.active{color:#04140f;background:var(--brand);border-color:var(--brand);font-weight:600}
+
+  .stage{margin-top:40px;scroll-margin-top:84px}
+  .stage-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .stage-badge{width:12px;height:12px;border-radius:4px;flex:0 0 auto}
+  .stage-head h3{font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+  .stage-head .verb{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stage-head .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted2)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px;
+    transition:.18s;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--brand));opacity:.0;transition:.18s}
+  .card:hover{border-color:var(--border2);transform:translateY(-2px);background:var(--surface2)}
+  .card:hover::before{opacity:.9}
+  .card .top{display:flex;align-items:center;gap:12px}
+  .card .ico{width:42px;height:42px;border-radius:11px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;font-size:16px;color:#05100e;background:var(--c,var(--brand))}
+  .card .nmrow{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .card .nm{font-weight:650;font-size:15.5px;letter-spacing:-.01em}
+  .card .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#05100e;background:var(--c,var(--brand));
+    padding:2px 7px;border-radius:999px;align-self:flex-start;font-weight:600}
+  .card .desc{font-size:13.5px;color:var(--muted);flex:1}
+  .card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+  .card .stars{font-family:var(--mono);font-size:11.5px;color:var(--muted2)}
+  .card .stars b{color:#c8cdd4;font-weight:600}
+  .card .src{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);display:flex;align-items:center;gap:5px;transition:.15s}
+  .card:hover .src{color:var(--brand)}
+  .noresult{color:var(--muted);font-family:var(--mono);font-size:13px;padding:30px 0;display:none}
+
+  /* authorization banner */
+  .scope{background:linear-gradient(180deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:var(--radius);padding:clamp(24px,4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+  .scope .shield{width:54px;height:54px;flex:0 0 auto;color:var(--brand)}
+  .scope h3{font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px}
+  .scope p{color:var(--muted);font-size:14.5px;margin:0;max-width:72ch}
+  .scope .mini{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+  .scope .mini span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px}
+
+  /* cta */
+  .cta{text-align:center}
+  .cta h2{margin:12px auto 0;max-width:16ch}
+  .cta .lead{margin:16px auto 0}
+  .form{max-width:460px;margin:30px auto 0;display:flex;flex-direction:column;gap:12px;text-align:left}
+  .form .row{display:flex;gap:12px}
+  .form input,.form textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:13px 15px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;transition:.15s}
+  .form input:focus,.form textarea:focus{border-color:var(--brand)}
+  .form textarea{min-height:90px;resize:vertical}
+  .form .note{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--muted2);text-align:center;margin-top:2px}
+
+  /* disclaimer */
+  .disclaimer{border-top:1px solid var(--border);padding:26px 0;background:var(--bg2)}
+  .disclaimer p{font-size:12px;color:var(--muted2);max-width:90ch;margin:0 auto;text-align:center;line-height:1.7}
+
+  footer{border-top:1px solid var(--border);padding:40px 0 48px}
+  .foot-grid{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  footer .tagline{font-size:15px;font-weight:600}
+  footer .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted2)}
+
+  @media(max-width:900px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .vs{grid-template-columns:1fr}
+    .vs-mid{display:none}
+    .pipe{grid-template-columns:repeat(2,1fr);gap:26px 0}
+    .pipe .rail{display:none}
+    .scope{grid-template-columns:1fr;text-align:center;justify-items:center}
+  }
+  @media(max-width:620px){
+    nav .links{display:none}
+    .menu-btn{display:inline-flex;align-items:center;justify-content:center}
+    nav .links.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--border);padding:16px 22px;gap:16px}
+    .grid{grid-template-columns:1fr}
+    .header-cta{display:none}
+    .pipe{grid-template-columns:1fr}
+  }
+</style>
+<style>
+#results>div{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:10px;padding:16px 0;border-top:1px solid var(--border2)}
+#results{margin-bottom:20px}
+#download[hidden]{display:none}
+button:disabled{opacity:.6}
+#receipt{overflow-wrap:anywhere;color:var(--brand);font-size:15px}
+@media(max-width:600px){#results>div{grid-template-columns:1fr 1fr}}
+</style><script defer src="/dashboard.js"></script></head>
+<body>
+<div class="lattice"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="SentryLattice home">
+      <svg class="mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="7" stroke="#49d6c4" stroke-width="1.5"/>
+        <path d="M16 4 L28 16 L16 28 L4 16 Z" stroke="#49d6c4" stroke-width="1.3" opacity=".55"/>
+        <path d="M16 9 L23 16 L16 23 L9 16 Z" fill="#49d6c4" opacity=".16"/>
+        <circle cx="16" cy="16" r="2.4" fill="#49d6c4"/>
+      </svg>
+      <span>
+        <span class="name">SENTRYLATTICE</span>
+        <span class="sub">SECURITY SYSTEMS</span>
+      </span>
+    </a>
+    <span class="pill" title="This product is in beta">BETA</span>
+    <nav>
+      <div class="links" id="links">
+        <a href="https://sentrylattice.com/#apex">APEX</a>
+        <a href="https://sentrylattice.com/#artex-reverse">ARTEX</a>
+        <a href="#top" class="active">CORTEX</a>
+        <a href="/assess.html">Assess</a>
+        <a href="#toolchain">Toolchain</a>
+        <a href="#pipeline">How it works</a>
+        <a href="https://sentrylattice.com/#pricing">Pricing</a>
+      </div>
+    </nav>
+    <a href="#request" class="btn primary header-cta">Request beta access</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">SentryLattice · Tools and services</span>
+      <h1>CORTEX <em>Tools</em></h1>
+      <p class="lead">Try one free fix in your isolated workspace, review the response log or check live page availability.</p>
+      <div class="hero-cta">
+        <a href="/console.html" class="btn primary">Open defense console ↗</a>
+        <a href="/assess.html" class="btn ghost">Run posture assessment ↗</a>
+        <a href="/operations.html" class="btn ghost">Production status ↗</a>
+      </div>
+      <div class="statrow">
+        <div class="stat"><div class="n">30</div><div class="l">Tools catalogued</div></div>
+        <div class="stat"><div class="n">5</div><div class="l">Lifecycle stages</div></div>
+        <div class="stat"><div class="n">1</div><div class="l">Command console</div></div>
+        <div class="stat"><div class="n"><b>2</b></div><div class="l">Monitored sites</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VS ARTEX -->
+  
+
+<section class="block" id="availability">
+<div class="wrap">
+<span class="eyebrow">CORTEX · Public services</span>
+<h2 class="section-title">Page availability</h2>
+<p class="lead">Checks the HTTP response and expected content. Results may be cached for 15 seconds. The latest report stays in this browser.</p>
+<p id="summary" role="status" style="margin:22px 0">Ready to check four pages</p>
+<div id="results"></div>
+<button class="btn primary" id="run">Run checks</button>
+<button class="btn ghost" id="download" hidden>Download JSON</button>
+</div></section>
+<section class="block" id="why">
+    <div class="wrap">
+      <div class="block-head">
+        <span class="eyebrow">Why CORTEX</span>
+        <h2 class="section-title">Broader than reverse.<br>Deeper than a toolbox.</h2>
+        <p class="lead">This roadmap describes planned capabilities. The beta supports workspace controls, test events and live page availability.</p>
+      </div>
+      <div class="vs">
+        <div class="vs-card">
+          <h3>ARTEX <span class="vs-tag">Reverse · Live</span></h3>
+          <div class="sub">Rewind one incident.</div>
+          <ul class="vs-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>Replay a response, signal by signal</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>Reverse-engineering focus</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>Single-incident depth</li>
+          </ul>
+        </div>
+        <div class="vs-mid"><span>UPGRADES TO</span></div>
+        <div class="vs-card cortex">
+          <h3>CORTEX <span class="vs-tag">Full chain · Beta</span></h3>
+          <div class="sub">Run the whole lifecycle.</div>
+          <ul class="vs-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>Recon → offense → reverse → code → defense, in one flow</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>30 proposed tools in the catalog</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>Every step scoped, logged and approved before it runs</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>Includes the full ARTEX replay as its reverse stage</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="block" id="pipeline">
+    <div class="wrap">
+      <div class="block-head">
+        <span class="eyebrow">How they work together</span>
+        <h2 class="section-title">One command center.<br>Every stage accountable.</h2>
+        <p class="lead">A finding doesn't bounce between disconnected tools. It travels one authorized pipeline ,  and at each hand-off, CORTEX records the evidence, waits for approval, and verifies the outcome.</p>
+      </div>
+      <div class="pipe" id="pipe">
+        <div class="rail"><div class="pulse"></div></div>
+        <!-- nodes injected -->
+      </div>
+      <div class="ribbon">
+        <div class="r"><b>Discover</b> with evidence</div>
+        <span class="arrow">→</span>
+        <div class="r"><b>Approve</b> the action</div>
+        <span class="arrow">→</span>
+        <div class="r"><b>Verify</b> the outcome</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLCHAIN -->
+  <section class="block" id="toolchain">
+    <div class="wrap">
+      <div class="block-head">
+        <span class="eyebrow">The toolchain</span>
+        <h2 class="section-title">Thirty tools. Five stages.<br>Zero unmanaged access.</h2>
+        <p class="lead">Browse the proposed integrations by name or stage. These tools are not connected to this beta.</p>
+      </div>
+
+      <div class="filterbar">
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f6672" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" type="text" placeholder="Search 30 tools…" autocomplete="off" />
+        </label>
+        <div class="chipset" id="chips"></div>
+      </div>
+
+      <div id="stages"></div>
+      <div class="noresult" id="noresult">No tools match that search.</div>
+    </div>
+  </section>
+
+  <!-- AUTHORIZATION -->
+  <section class="block" id="scope">
+    <div class="wrap">
+      <div class="scope">
+        <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div>
+          <h3>Authorized engagements only</h3>
+          <p>The published assessment requires DNS ownership verification. The tool catalog describes proposed integrations. The public workspace runs isolated control exercises.</p>
+          <div class="mini">
+            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Scope-gated</span>
+            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Ownership-verified</span>
+            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Fully logged</span>
+            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#49d6c4" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Human-approved</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="block cta" id="request">
+    <div class="wrap">
+      <span class="eyebrow">Beta access</span>
+      <h2 class="section-title">Your next security<br>move starts here.</h2>
+      <p class="lead">CORTEX is in limited beta. Tell us about your environment and we'll set up a scoped workspace. No automatic billing is enabled on this beta.</p>
+      <form class="form" id="form">
+        <div class="row">
+          <input type="text" maxlength="100" id="f-name" placeholder="Name" required />
+          <input type="email" maxlength="254" id="f-email" placeholder="Work email" required />
+        </div>
+        <input type="text" maxlength="160" id="f-org" placeholder="Organization / domain to scope" />
+        <textarea maxlength="1000" id="f-msg" placeholder="What would you run first?"></textarea>
+        <button type="submit" class="btn primary" style="justify-content:center">Request beta access →</button>
+        <div class="note">Your details are stored privately to review your request. Do not include secrets.</div><div id="receipt" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    <div class="wrap">
+      <p id="disclaimer-text">The tools listed on this page are independent open-source or third-party projects and remain the property and trademarks of their respective owners. Listing does not imply endorsement or integration. Star counts reflect a publicly circulated roundup captured December 2026 and may since have changed. CORTEX is beta software: simulations are fictional. Availability checks contact public SentryLattice pages.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="tagline">Defend with evidence. Act with precision.</div>
+    </div>
+    <div class="copy">© <span id="yr"></span> SENTRYLATTICE · CORTEX</div>
+  </div>
+</footer>
+
+<script src="/catalog.js"></script>
+</body>
+</html>

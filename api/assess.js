@@ -122,7 +122,7 @@ export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   const fail=(status,error,extra={})=>res.status(status).json({error,...extra});
   if(req.method!=='POST')return fail(405,'POST required');
-  const allowed=[process.env.SITE_ORIGIN,'https://beta.sentrylattice.com'].filter(Boolean);
+  const allowed=[process.env.SITE_ORIGIN,'https://beta.sentrylattice.com','https://sentrylattice.com'].filter(Boolean);
   if(!allowed.includes(req.headers.origin))return fail(403,'Use the official CORTEX console');
   if(req.headers['content-type']?.split(';')[0]!=='application/json')return fail(415,'Expected JSON');
   if(Number(req.headers['content-length'])>2048)return fail(413,'Request too large');

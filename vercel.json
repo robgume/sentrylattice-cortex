@@ -31,5 +31,15 @@
       "path": "/api/daily",
       "schedule": "0 12 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/assets/:path*",
+      "destination": "https://sentrylattice.com/assets/:path*"
+    },
+    {
+      "source": "/how-it-works/assets/:path*",
+      "destination": "https://sentrylattice.com/how-it-works/assets/:path*"
+    }
   ]
 }

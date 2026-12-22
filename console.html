@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SentryLattice | CORTEX Beta</title>
-<link rel="stylesheet" href="/console.css"><script src="/console.js" defer></script><link rel="stylesheet" href="/xavi-presenter.css"><script defer src="/xavi-presenter.js"></script></head>
-<body><header><div class="wrap bar"><a class="logo" href="/"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2 33 10V26L18 34 3 26V10Z M3 10 18 19 33 10 M18 19V34 M10 6 26 15V30 M26 6 10 15V30"/></svg>SENTRY<span>LATTICE</span></a><a class="plain" href="/assess.html">Posture assessment</a><div class="tag" id="mode">BETA LAB</div><button class="plain" id="logout" hidden>Sign out</button></div></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SentryLattice | CORTEX workspace</title>
+<link rel="stylesheet" href="/console.css"><script src="/console.js" defer></script></head>
+<body><header><div class="wrap bar"><a class="logo" href="/"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2 33 10V26L18 34 3 26V10Z M3 10 18 19 33 10 M18 19V34 M10 6 26 15V30 M26 6 10 15V30"/></svg>SENTRY<span>LATTICE</span></a><a class="plain" href="/assess.html">Posture assessment</a><div class="tag" id="mode">WORKSPACE</div><button class="plain" id="logout" hidden>Sign out</button></div></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">CORTEX &nbsp; / &nbsp; DEFENSE CONSOLE</div>
 <h1>See the risk.<br><span>Verify the fix.</span></h1>
@@ -10,42 +10,7 @@
 <div id="actions" hidden><button class="primary" id="all">Fix all ↗</button> <button id="undo">Undo last fix</button><small id="quota"></small></div></div>
 <div class="visual"><svg viewBox="0 0 300 300" role="img" aria-label="Control coverage"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H16V16" fill="none" stroke="#194143"/></pattern></defs><circle cx="150" cy="150" r="148" fill="url(#grid)" stroke="#254748"/><g fill="#07191e" stroke="#235456"><circle cx="150" cy="150" r="131" stroke-dasharray="1 7" stroke-width="7"/><circle cx="150" cy="150" r="111" stroke-width="5"/></g><circle id="ring" cx="150" cy="150" r="111" fill="none" stroke="#55eed2" stroke-width="6" stroke-linecap="round" transform="rotate(-90 150 150)" pathLength="100" stroke-dasharray="0 100"/><path d="M150 73 168 80V94Q166 106 150 114Q134 106 132 94V80Z M141 92 148 99 160 86" stroke="#55eed2" fill="none" stroke-width="2.5"/><text id="score" x="150" y="173" text-anchor="middle" fill="white" font-size="52" font-weight="650">0 / 3</text><text x="150" y="201" text-anchor="middle" fill="#89a8ae" font-size="10" letter-spacing="2">CONTROLS ON</text></svg></div></section>
 <div role="status" id="message"></div>
-<div id="xavi"><section id="live-demo" aria-labelledby="xl-title">
- <div class="xl-card">
- <div class="xl-analysis">
- <div class="xl-tools"><div><strong>Site analysis</strong><div class="xl-target">xavi.bodybanker.com/sandbox</div></div><button type="button" id="xl-analyze" disabled>Analyze again</button></div>
- <p id="xl-summary" role="status">Preparing analysis…</p>
- <dl id="xl-results" hidden>
- <div><dt>Page title</dt><dd id="xl-page-title"></dd></div>
- <div><dt>Original headline</dt><dd id="xl-headline"></dd></div>
- <div><dt>Page response</dt><dd id="xl-http"></dd></div>
- <div><dt>Viewer script</dt><dd id="xl-script"></dd></div>
- <div><dt>Live feed</dt><dd id="xl-feed"></dd></div>
- </dl></div>
- <div class="xl-active">
- <div class="xl-tools"><div><strong>Active tests</strong><p>Publish a temporary message, read it back through Xavi and verify restore in a separate test room. Your viewer stays unchanged.</p></div>
- <button type="button" id="xl-active">Run active tests</button></div>
- <div role="status" id="xl-active-status"></div>
- <ul id="xl-active-list"></ul>
- </div>
- <div class="xl-intro">
- <span class="eyebrow">CORTEX &nbsp; / &nbsp; LIVE DEMO</span>
- <h2 id="xl-title">Xavi sandbox</h2>
- <p>Open the viewer on a second screen. Keep this page open as your remote control.</p>
- <label for="xl-url">1 &nbsp; Viewer link</label>
- <input id="xl-url" readonly aria-label="Read-only viewer link">
- <div class="xl-tools"><button type="button" id="xl-copy" disabled>Copy viewer link</button><a id="xl-open" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a></div>
- </div>
- <div class="xl-editor"><div id="xl-edit" hidden><label for="xl-message">2 &nbsp; Full-screen message <span id="xl-count"></span></label>
- <textarea id="xl-message" maxlength="280" rows="4" spellcheck="true">security is a luxury not guaranteed</textarea>
- <div class="xl-tools"><button type="button" id="xl-send" disabled>Change entire page</button></div></div><div class="xl-tools"><button type="button" id="xl-restore" disabled>Restore original</button></div>
- <div id="xl-status" role="status">Preparing viewer link…</div>
- </div>
- <small>Anyone with the link can view your message. Use plain text without personal or confidential information. Messages display for up to two hours. The public Xavi homepage stays unchanged.</small>
- </div>
-</section>
 
-</div>
 <section class="panel"><div class="title"><h2>Control checks</h2><span id="label">PREVIEW</span></div><div id="checks"></div></section>
 <section class="panel" id="suite" hidden>
 <div class="title"><h2>Attack simulations</h2><span>SYNTHETIC ONLY</span></div>

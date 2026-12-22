@@ -37,7 +37,7 @@ try{const saved=JSON.parse(localStorage.getItem('cortex.last'));if(saved) render
 run.onclick=async()=>{
  run.disabled=true;download.hidden=true;rows.replaceChildren();summary.textContent='Checking public pages…';
  try{
-   const response=await fetch('/api/status',{signal:AbortSignal.timeout(12000)});
+   const response=await fetch(location.hostname==='sentrylattice.com'?'/api/cortex-status':'/api/status',{signal:AbortSignal.timeout(12000)});
    if(!response.ok) throw Error();
    const data=await response.json();
    render(data);

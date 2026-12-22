@@ -5,7 +5,7 @@ export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   const fail=(status,error)=>res.status(status).json({error});
   if(req.method!=='POST') return fail(405,'POST required');
-  if(req.headers.origin!=='https://beta.sentrylattice.com') return fail(403,'Use the beta site');
+  if(!['https://beta.sentrylattice.com','https://sentrylattice.com'].includes(req.headers.origin))return fail(403,'Use SentryLattice');
   if(req.headers['content-type']?.split(';')[0]!=='application/json') return fail(415,'Expected JSON');
   if(Number(req.headers['content-length'])>8192) return fail(413,'Request too large');
   const data={};

@@ -5,8 +5,8 @@ const controls=[
  ['short','Shorten session lifetime','Expire this workspace session after 15 minutes instead of 60.']
 ];
 let state=null,busy=false;
-const beta=location.hostname==='beta.sentrylattice.com';
-$('mode').textContent=beta?'BETA LAB':'SANDBOX';
+const beta=['beta.sentrylattice.com','sentrylattice.com'].includes(location.hostname);
+$('mode').textContent=beta?'WORKSPACE':'SANDBOX';
 function el(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
 function render(){
  const count=controls.filter(([k])=>state?.[k]).length;
@@ -51,7 +51,7 @@ modal.onclose=()=>{$('key').value='';$('confirm').onclick=null};
 function plan(){
  if(!state)return dialog('CORTEX Pro','Try one yellow fix free. A subscription unlocks all three controls and Fix all.','Start free demo',()=>create());
  if(state.billing)return dialog(state.manage?'Manage subscription':'Subscribe to Pro',state.manage?'Manage your billing details in Stripe.':'Review recurring pricing and terms in Stripe before subscribing. Return here to apply Fix all.','Continue to Stripe',()=>api('checkout'));
- if(!state.sandbox)return dialog(state.subscribed?'Pro active':'Subscription required','Contact SentryLattice with workspace ID '+state.workspace+' to manage your subscription. No payment is taken here.','Request access',()=>location.assign('/?workspace='+state.workspace+'#request'));
+ if(!state.sandbox)return dialog(state.subscribed?'Pro active':'Subscription required','Contact SentryLattice with workspace ID '+state.workspace+' to manage your subscription. No payment is taken here.','Request access',()=>location.assign('/cortex.html?workspace='+state.workspace+'#request'));
  if(state.subscribed)return dialog('Test subscription','Active until '+new Date(state.planUntil).toLocaleString()+'. Cancellation stops additional Pro fixes immediately. Existing fixes stay applied.','Cancel test subscription',()=>api('cancel'));
  dialog('Unlock Fix all','A subscription is required for bulk fixes and additional yellow items. This sandbox subscription lasts 24 hours, costs $0 and does not renew.','Activate test subscription',()=>api('subscribe'));
 }
