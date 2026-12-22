@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Production status | SentryLattice</title>
+<link rel="stylesheet" href="/console.css"><script defer src="/operations.js"></script>
+<style>
+main.wrap{max-width:980px;padding:50px 0}h1{font-size:clamp(38px,6vw,68px)}.sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.panel{padding:24px;margin:0} .check{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--edge);font-size:14px}.pass,a{color:var(--mint)}.fail{color:var(--amber)}.panel p{font-size:14px;min-height:22px}.bar a{color:white;text-decoration:none}#summary{font-weight:650}footer{border-top:1px solid var(--edge);margin-top:32px}#daily{font-size:14px}@media(max-width:720px){.sites{grid-template-columns:1fr}.panel{padding:18px}}
+</style></head>
+<body><header><div class="bar wrap"><a href="https://sentrylattice.com/"><b>SENTRY<span>LATTICE</span></b></a><div class="tag">PRODUCTION</div></div></header>
+<main class="wrap"><div class="eyebrow">OPERATIONS / PUBLIC SERVICES</div><h1>Production status</h1>
+<p>Checks the published homepage and six browser protections on each site. A passing result covers only the checks shown here.</p>
+<div class="title"><div role="status" id="summary">Checking both sites…</div><button id="refresh">Refresh</button></div>
+<div class="sites" id="sites"></div><p id="daily"></p>
+<small>Refreshes every minute while open. Results may be cached for 60 seconds. Scheduled checks run daily during the 12:00 UTC hour.</small>
+<footer><a href="https://sentrylattice.com/">Main website ↗</a><a href="/">CORTEX beta ↗</a><a href="/#live-demo">Xavi demo ↗</a></footer></main></body></html>
