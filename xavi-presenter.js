@@ -30,6 +30,27 @@
    summary.dataset.ready='false';
   }finally{run.disabled=false}
  }
+ const active=el('active'),out=el('active-status'),list=el('active-list');
+ active.onclick=async()=>{
+  active.disabled=true;
+  list.textContent='';
+  out.textContent='Publishing and restoring in a separate test room…';
+  out.dataset.ready='pending';
+  try{
+   const response=await fetch('/api/xavi-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'exerciseFeed',confirmed:true}),signal:AbortSignal.timeout(25000)});
+   const result=await response.json();
+   if(!response.ok||!Array.isArray(result.checks))throw Error(result.error||'Test could not finish.');
+   for(const check of result.checks){
+    const li=document.createElement('li');
+    li.dataset.ready=String(check.ok);
+    li.textContent=(check.ok?'PASS':'FAIL')+' · '+check.name+' · '+check.ms+' ms';
+    list.append(li);
+   }
+   out.dataset.ready=String(result.passed);
+   out.textContent=(result.passed?'5 of 5 active checks passed':'Test incomplete. Check the failed step below.')+' · '+new Date(result.checkedAt).toLocaleTimeString();
+  }catch(e){out.textContent=e.message;out.dataset.ready='false'}
+  finally{active.disabled=false}
+ };
  run.onclick=analyze;
  async function setup(){
   try{

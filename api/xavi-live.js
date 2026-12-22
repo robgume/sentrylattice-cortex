@@ -1,5 +1,5 @@
-import {get,put} from '@vercel/blob';
-import {createHash} from 'node:crypto';
+import {get,put,del} from '@vercel/blob';
+import {createHash,randomBytes} from 'node:crypto';
 const valid=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const ttl=2*60*60*1000;
 const writes=new Map();
@@ -23,6 +23,39 @@ async function inspectSite(){
  return {site:base,title,headline,status:page.code,ms:page.ms,pageOK,scriptOK,feedOK,ready:pageOK&&scriptOK&&feedOK,checkedAt:new Date().toISOString()};
 }
 
+async function writeRoom(room,state,overwrite=true){
+ await put('xavi-live/'+room+'.json',JSON.stringify(state),{access:'private',allowOverwrite:overwrite,addRandomSuffix:false,contentType:'application/json'});
+}
+async function exerciseFeed(){
+ const room=randomBytes(32).toString('hex');
+ const marker='CORTEX demo '+randomBytes(8).toString('hex');
+ const until=Date.now()+60000;
+ const checks=[];
+ let created=false;
+ async function step(name,run){
+  const start=Date.now();
+  try{await run();checks.push({name,ok:true,ms:Date.now()-start})}
+  catch{checks.push({name,ok:false,ms:Date.now()-start});throw Error('Check failed')}
+ }
+ async function verify(message){
+  const response=await fetch(base+'/feed?room='+room,{cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(4000)});
+  if(!response.ok)throw Error();
+  const state=await response.json();
+  if(state.message!==message||state.until!==until)throw Error();
+ }
+ try{
+  await step('Publish test message',async()=>{await writeRoom(room,{message:marker,until},false);created=true});
+  await step('Read back through Xavi',()=>verify(marker));
+  await step('Restore original',()=>writeRoom(room,{message:'',until}));
+  await step('Verify restored feed',()=>verify(''));
+ }catch{
+  // Cleanup must run even if the feed or restore failed.
+ }finally{
+  if(created)try{await step('Remove test data',()=>del('xavi-live/'+room+'.json'))}catch{}
+ }
+ return {checks,passed:checks.length===5&&checks.every(c=>c.ok),checkedAt:new Date().toISOString()};
+}
+
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store, max-age=0');
  res.setHeader('X-Content-Type-Options','nosniff');
@@ -42,19 +75,23 @@ export default async function handler(req,res){
   if(req.headers.origin!=='https://beta.sentrylattice.com')return fail(403,'Use the beta presenter');
   if(req.headers['content-type']?.split(';')[0]!=='application/json')return fail(415,'Expected JSON');
   if(Number(req.headers['content-length'])>4096)return fail(413,'Message too long');
-  const {secret,message}=req.body||{};
-  if(!valid(secret)||typeof message!=='string'||message.length>280)return fail(400,'Use up to 280 characters');
   const now=Date.now();
   for(const [k,v] of writes)if(v.until<now)writes.delete(k);
   const ip=req.headers['x-real-ip']||'unknown';
   const rate=writes.get(ip)||{n:0,until:now+60000};
   writes.set(ip,rate);
   if(++rate.n>40)return fail(429,'Wait a minute before updating again.');
+  if(req.body?.action==='exerciseFeed'){
+   if(req.body.confirmed!==true)return fail(428,'Confirm the isolated test.');
+   return res.status(200).json(await exerciseFeed());
+  }
+  const {secret,message}=req.body||{};
+  if(!valid(secret)||typeof message!=='string'||message.length>280)return fail(400,'Use up to 280 characters');
   const room=createHash('sha256').update(secret).digest('hex');
   const analysis=message.trim()?await inspectSite():null;
   if(analysis&&!analysis.ready)return res.status(409).json({analysis,error:'Site check failed. The viewer was not changed.'});
   const state={message:message.trim(),until:now+ttl};
-  await put('xavi-live/'+room+'.json',JSON.stringify(state),{access:'private',allowOverwrite:true,addRandomSuffix:false,contentType:'application/json'});
+  await writeRoom(room,state);
   return res.status(200).json({room,...state,analysis});
  }catch{return fail(503,'Demo storage unavailable. Retry shortly.')}
 }

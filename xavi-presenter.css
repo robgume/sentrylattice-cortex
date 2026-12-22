@@ -27,3 +27,12 @@
 #xl-results dt{font:12px/1.5 monospace;color:#9eafbb}
 #xl-results dd{margin:5px 0 0;font-size:15px;overflow-wrap:anywhere}
 @media(max-width:900px){#xl-results{grid-template-columns:1fr 1fr}#xl-results div:first-child{grid-column:1/-1}}
+.xl-active{grid-column:1/-1;border-bottom:1px solid #32454c;padding-bottom:20px}
+.xl-active .xl-tools{margin:0;justify-content:space-between}
+.xl-active .xl-tools>div{flex:1 1 380px}
+.xl-active p{margin:5px 0 0;font-size:14px;max-width:640px}
+#xl-active-status:not(:empty){margin-top:15px;font-weight:600}
+#xl-active-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#xl-active-list li{background:#10252b;border-radius:6px;padding:8px;margin-top:8px;font:13px/1.5 monospace}
+.xl-active [data-ready=true]{color:#85eacf}
+.xl-active [data-ready=false]{color:#ffc17d}
