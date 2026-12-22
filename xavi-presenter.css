@@ -15,3 +15,15 @@
 #xl-count{float:right;font:12px monospace;color:#acbec6}
 .xl-card small{grid-column:1/-1;margin:0;font-size:13px;border-top:1px solid #2c3e44;padding-top:18px}
 @media(max-width:790px){.xl-card{grid-template-columns:minmax(0,1fr)}#live-demo{padding:0 12px}.xl-tools button{flex:auto}}
+
+#live-demo [hidden]{display:none!important}
+.xl-analysis{grid-column:1/-1;border-bottom:1px solid #32454c;padding-bottom:22px}
+.xl-analysis .xl-tools{justify-content:space-between;margin:0}
+.xl-analysis strong{font-size:24px;letter-spacing:-.03em}
+.xl-target{color:#adbfce;font:14px/1.8 monospace;overflow-wrap:anywhere}
+#xl-summary{margin:12px 0 0;color:#85eacf;font-size:14px}
+#xl-summary[data-ready=false]{color:#ffc17d}
+#xl-results{display:grid;grid-template-columns:1.6fr 1.1fr 1fr .9fr .85fr;gap:16px;margin:18px 0 0}
+#xl-results dt{font:12px/1.5 monospace;color:#9eafbb}
+#xl-results dd{margin:5px 0 0;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:900px){#xl-results{grid-template-columns:1fr 1fr}#xl-results div:first-child{grid-column:1/-1}}

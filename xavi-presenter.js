@@ -2,6 +2,35 @@
  const el=id=>document.getElementById('xl-'+id);
  const msg=el('message'),link=el('url'),status=el('status'),send=el('send'),reset=el('restore');
  let secret,room;
+ const run=el('analyze'),editor=el('edit'),summary=el('summary');
+ let ready=false;
+ function render(report){
+  ready=report.ready===true;
+  send.disabled=!ready;editor.hidden=!ready;
+  el('page-title').textContent=report.title||'Unavailable';
+  el('headline').textContent=report.headline||'Unavailable';
+  el('http').textContent=report.status?'HTTP '+report.status+' · '+report.ms+' ms':'No response';
+  el('script').textContent=report.scriptOK?'Available':'Unavailable';
+  el('feed').textContent=report.feedOK?'Responding':'Unavailable';
+  el('results').hidden=false;
+  summary.textContent=(ready?'Ready to present':'Check failed. Publishing paused')+' · '+new Date(report.checkedAt).toLocaleTimeString();
+  summary.dataset.ready=String(ready);
+ }
+ async function analyze(){
+  ready=false;editor.hidden=true;run.disabled=send.disabled=true;
+  el('results').hidden=true;
+  summary.textContent='Checking sandbox, viewer script and feed…';
+  summary.dataset.ready='pending';
+  try{
+   const r=await fetch('/api/xavi-live?analysis=1',{cache:'no-store',signal:AbortSignal.timeout(9500)});
+   if(!r.ok)throw Error();
+   render(await r.json());
+  }catch{
+   summary.textContent='Analysis unavailable. Run the check again.';
+   summary.dataset.ready='false';
+  }finally{run.disabled=false}
+ }
+ run.onclick=analyze;
  async function setup(){
   try{
    const key='xavi-presenter-v1';
@@ -15,26 +44,28 @@
    link.value='https://xavi.bodybanker.com/sandbox#live='+room;
    el('open').href=link.value;
    el('copy').disabled=false;
-   send.disabled=reset.disabled=false;
+   reset.disabled=false;analyze();
    status.textContent='Ready. Open the viewer link in the other browser.';
   }catch{status.textContent='Unable to start the demo. Reload in a secure browser.'}
  }
  async function publish(message){
-  send.disabled=reset.disabled=true;
-  status.textContent='Updating viewer…';
+  if(message&&!ready)return;
+  run.disabled=send.disabled=reset.disabled=true;
+  status.textContent=message?'Rechecking the site before publishing…':'Restoring viewer…';
   try{
    const response=await fetch('/api/xavi-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,message}),signal:AbortSignal.timeout(12000)});
    const result=await response.json();
+   if(result.analysis)render(result.analysis);
    if(!response.ok||result.room!==room)throw Error(result.error||'Could not confirm the update.');
    status.textContent=message?'Message published. The viewer updates automatically.':'Original sandbox restored.';
   }catch(e){status.textContent=e.message}
-  finally{send.disabled=reset.disabled=false}
+  finally{send.disabled=!ready;reset.disabled=run.disabled=false}
  }
  el('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(link.value);status.textContent='Viewer link copied.'}
   catch{link.select();status.textContent='Copy the selected link.'}
  };
- send.onclick=()=>{if(!msg.value.trim()){msg.focus();status.textContent='Enter a message first.';return}publish(msg.value.trim())};
+ send.onclick=()=>{if(!msg.value.trim()){msg.focus();status.textContent='Enter a message first.';return}return publish(msg.value.trim())};
  reset.onclick=()=>publish('');
  msg.oninput=()=>el('count').textContent=msg.value.length+' / 280';
  msg.oninput();setup();

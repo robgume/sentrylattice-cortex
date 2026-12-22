@@ -267,6 +267,16 @@ button:disabled{opacity:.6}
   <!-- VS ARTEX -->
   <section id="live-demo" aria-labelledby="xl-title">
  <div class="xl-card">
+ <div class="xl-analysis">
+ <div class="xl-tools"><div><strong>Site analysis</strong><div class="xl-target">xavi.bodybanker.com/sandbox</div></div><button type="button" id="xl-analyze" disabled>Analyze again</button></div>
+ <p id="xl-summary" role="status">Preparing analysis…</p>
+ <dl id="xl-results" hidden>
+ <div><dt>Page title</dt><dd id="xl-page-title"></dd></div>
+ <div><dt>Original headline</dt><dd id="xl-headline"></dd></div>
+ <div><dt>Page response</dt><dd id="xl-http"></dd></div>
+ <div><dt>Viewer script</dt><dd id="xl-script"></dd></div>
+ <div><dt>Live feed</dt><dd id="xl-feed"></dd></div>
+ </dl></div>
  <div class="xl-intro">
  <span class="eyebrow">CORTEX &nbsp; / &nbsp; LIVE DEMO</span>
  <h2 id="xl-title">Xavi sandbox</h2>
@@ -275,14 +285,15 @@ button:disabled{opacity:.6}
  <input id="xl-url" readonly aria-label="Read-only viewer link">
  <div class="xl-tools"><button type="button" id="xl-copy" disabled>Copy viewer link</button><a id="xl-open" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a></div>
  </div>
- <div class="xl-editor"><label for="xl-message">2 &nbsp; Full-screen message <span id="xl-count"></span></label>
+ <div class="xl-editor"><div id="xl-edit" hidden><label for="xl-message">2 &nbsp; Full-screen message <span id="xl-count"></span></label>
  <textarea id="xl-message" maxlength="280" rows="4" spellcheck="true">security is a luxury not guaranteed</textarea>
- <div class="xl-tools"><button type="button" id="xl-send" disabled>Change entire page</button><button type="button" id="xl-restore" disabled>Restore original</button></div>
+ <div class="xl-tools"><button type="button" id="xl-send" disabled>Change entire page</button></div></div><div class="xl-tools"><button type="button" id="xl-restore" disabled>Restore original</button></div>
  <div id="xl-status" role="status">Preparing viewer link…</div>
  </div>
  <small>Anyone with the link can view your message. Use plain text without personal or confidential information. Messages display for up to two hours. The public Xavi homepage stays unchanged.</small>
  </div>
 </section>
+
 <section class="block" id="availability">
 <div class="wrap">
 <span class="eyebrow">CORTEX · Public services</span>
