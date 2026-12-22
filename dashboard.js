@@ -50,3 +50,4 @@ download.onclick=()=>{
  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='cortex-availability.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+const requested=new URLSearchParams(location.search).get('workspace');if(/^[0-9a-f]{12}$/.test(requested||''))byId('f-msg').value='Pro subscription inquiry for workspace '+requested;
